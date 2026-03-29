@@ -4,31 +4,7 @@
 
   <xacro:property name="mesh_prefix" value="file://$(find go2w_office_sim)/meshes" />
 
-  <!--
-    tf_prefix: passed from the launch file as e.g. "robot1/"
-    Every TF frame becomes  robot1/base_link, robot1/lidar, robot1/FL_hip, etc.
-    Leave empty (default) for a single-robot / non-namespaced setup.
-  -->
-  <xacro:arg name="tf_prefix" default=""/>
-  <xacro:property name="tf_prefix" value="$(arg tf_prefix)"/>
-
-  <!--
-    robot_namespace: used for Gazebo plugin topics (no leading slash so that
-    GZ_PARTITION isolation keeps instances separate).
-    Set to e.g. "robot1" (no trailing slash).
-  -->
-  <xacro:arg name="robot_namespace" default=""/>
-  <xacro:property name="robot_namespace" value="$(arg robot_namespace)"/>
-
-  <!-- Helper: prepend namespace to a topic only when namespace is non-empty -->
-  <!-- Usage:  <topic>${ns_topic('cmd_vel')}</topic>                         -->
-  <!-- Result: "robot1/cmd_vel"  OR  "cmd_vel"  (when namespace is "")      -->
-  <xacro:property name="sep" value="${'/' if robot_namespace else ''}"/>
-
-  <!-- ================================================================== -->
-  <!-- LEG MACRO                                                           -->
-  <!-- All link/joint names are prefixed with tf_prefix.                  -->
-  <!-- ================================================================== -->
+  <!-- Leg macro: hip/thigh/calf FIXED at standing pose, foot wheel CONTINUOUS -->
   <xacro:macro name="leg" params="prefix front left">
 
     <xacro:if value="${(front == True)}">
@@ -45,7 +21,7 @@
     </xacro:if>
 
     <!-- Hip -->
-    <link name="${tf_prefix}${prefix}_hip">
+    <link name="${prefix}_hip">
       <inertial>
         <origin xyz="${hip_com_x*front_sign} ${hip_com_y*left_sign} ${hip_com_z}" rpy="0 0 0" />
         <mass value="${hip_mass}" />
@@ -75,14 +51,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_hip_joint" type="fixed">
+    <joint name="${prefix}_hip_joint" type="fixed">
       <origin xyz="${hip_offset_x*front_sign} ${hip_offset_y*left_sign} ${hip_offset_z}" rpy="${hip_init_position} 0 0" />
-      <parent link="${tf_prefix}body" />
-      <child link="${tf_prefix}${prefix}_hip" />
+      <parent link="body" />
+      <child link="${prefix}_hip" />
     </joint>
 
     <!-- Thigh -->
-    <link name="${tf_prefix}${prefix}_thigh">
+    <link name="${prefix}_thigh">
       <inertial>
         <origin xyz="${thigh_com_x} ${thigh_com_y*left_sign} ${thigh_com_z}" rpy="0 0 0" />
         <mass value="${thigh_mass}" />
@@ -106,14 +82,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_thigh_joint" type="fixed">
+    <joint name="${prefix}_thigh_joint" type="fixed">
       <origin xyz="${thigh_offset_x} ${thigh_offset_y*left_sign} ${thigh_offset_z}" rpy="0 ${thigh_init_position} 0" />
-      <parent link="${tf_prefix}${prefix}_hip" />
-      <child link="${tf_prefix}${prefix}_thigh" />
+      <parent link="${prefix}_hip" />
+      <child link="${prefix}_thigh" />
     </joint>
 
     <!-- Calf -->
-    <link name="${tf_prefix}${prefix}_calf">
+    <link name="${prefix}_calf">
       <inertial>
         <origin xyz="${calf_com_x} ${calf_com_y*left_sign} ${calf_com_z}" rpy="0 0 0" />
         <mass value="${calf_mass}" />
@@ -140,14 +116,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_calf_joint" type="fixed">
+    <joint name="${prefix}_calf_joint" type="fixed">
       <origin xyz="${calf_offset_x} ${calf_offset_y*left_sign} ${calf_offset_z}" rpy="0 ${calf_init_position} 0" />
-      <parent link="${tf_prefix}${prefix}_thigh" />
-      <child link="${tf_prefix}${prefix}_calf" />
+      <parent link="${prefix}_thigh" />
+      <child link="${prefix}_calf" />
     </joint>
 
     <!-- Calf lower -->
-    <link name="${tf_prefix}${prefix}_calflower">
+    <link name="${prefix}_calflower">
       <collision>
         <origin rpy="0 0 0" xyz="0 0 0" />
         <geometry>
@@ -155,14 +131,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_calflower_joint" type="fixed">
+    <joint name="${prefix}_calflower_joint" type="fixed">
       <origin xyz="${calf_lower_offset_x} ${calf_lower_offset_y*left_sign} ${calf_lower_offset_z}" rpy="0 ${calf_lower_rotation_p} 0" />
-      <parent link="${tf_prefix}${prefix}_calf" />
-      <child link="${tf_prefix}${prefix}_calflower" />
+      <parent link="${prefix}_calf" />
+      <child link="${prefix}_calflower" />
     </joint>
 
     <!-- Calf lower 1 -->
-    <link name="${tf_prefix}${prefix}_calflower1">
+    <link name="${prefix}_calflower1">
       <collision>
         <origin rpy="0 0 0" xyz="0 0 0" />
         <geometry>
@@ -170,14 +146,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_calflower1_joint" type="fixed">
+    <joint name="${prefix}_calflower1_joint" type="fixed">
       <origin xyz="${calf_lower1_offset_x} ${calf_lower1_offset_y*left_sign} ${calf_lower1_offset_z}" rpy="${calf_lower1_rotation_p}" />
-      <parent link="${tf_prefix}${prefix}_calflower" />
-      <child link="${tf_prefix}${prefix}_calflower1" />
+      <parent link="${prefix}_calflower" />
+      <child link="${prefix}_calflower1" />
     </joint>
 
     <!-- Foot motor -->
-    <link name="${tf_prefix}${prefix}_foot_motor">
+    <link name="${prefix}_foot_motor">
       <inertial>
         <origin xyz="${foot_motor_com_x} ${foot_motor_com_y} ${foot_motor_com_z}" rpy="0 0 0" />
         <mass value="${foot_motor_mass}" />
@@ -190,14 +166,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_foot_motor_joint" type="fixed">
+    <joint name="${prefix}_foot_motor_joint" type="fixed">
       <origin xyz="${foot_motor_offset_x} ${foot_motor_offset_y*left_sign} ${foot_motor_offset_z}" rpy="0 0.0 0" />
-      <parent link="${tf_prefix}${prefix}_calf" />
-      <child link="${tf_prefix}${prefix}_foot_motor" />
+      <parent link="${prefix}_calf" />
+      <child link="${prefix}_foot_motor" />
     </joint>
 
     <!-- Foot (wheel) - CONTINUOUS for driving -->
-    <link name="${tf_prefix}${prefix}_foot">
+    <link name="${prefix}_foot">
       <inertial>
         <origin xyz="${foot_com_x} ${foot_com_y} ${foot_com_z}" rpy="0 0 0" />
         <mass value="${foot_mass}" />
@@ -221,14 +197,14 @@
         </geometry>
       </collision>
     </link>
-    <joint name="${tf_prefix}${prefix}_foot_joint" type="continuous">
+    <joint name="${prefix}_foot_joint" type="continuous">
       <origin xyz="${foot_offset_x} ${foot_offset_y*left_sign} ${foot_offset_z}" rpy="0 0 0" />
-      <parent link="${tf_prefix}${prefix}_calf" />
-      <child link="${tf_prefix}${prefix}_foot" />
+      <parent link="${prefix}_calf" />
+      <child link="${prefix}_foot" />
       <axis xyz="0 1 0" />
       <limit effort="${foot_torque_max}" velocity="${foot_velocity_max}" />
     </joint>
-    <gazebo reference="${tf_prefix}${prefix}_foot">
+    <gazebo reference="${prefix}_foot">
       <mu1>100</mu1>
       <mu2>100</mu2>
       <kp>1e6</kp>
@@ -238,18 +214,11 @@
 
   </xacro:macro>
 
-  <!-- ================================================================== -->
-  <!-- BASE LINKS                                                          -->
-  <!-- ================================================================== -->
+  <!-- Base -->
+  <link name="base"/>
 
-  <link name="${tf_prefix}base"/>
-
-  <joint name="${tf_prefix}body_joint" type="fixed">
-    <parent link="${tf_prefix}base" />
-    <child link="${tf_prefix}body" />
-  </joint>
-
-  <link name="${tf_prefix}body">
+  <!-- Body -->
+  <link name="body">
     <inertial>
       <origin xyz="${body_com_x} ${body_com_y} ${body_com_z}" rpy="0 0 0" />
       <mass value="${body_mass}" />
@@ -268,9 +237,13 @@
       </geometry>
     </collision>
   </link>
+  <joint name="body_joint" type="fixed">
+    <parent link="base" />
+    <child link="body" />
+  </joint>
 
   <!-- Head Upper -->
-  <link name="${tf_prefix}Head_upper">
+  <link name="Head_upper">
     <inertial>
       <origin xyz="${head_upper_com_x} ${head_upper_com_y} ${head_upper_com_z}" rpy="0 0 0" />
       <mass value="${head_upper_mass}" />
@@ -283,14 +256,14 @@
       </geometry>
     </collision>
   </link>
-  <joint name="${tf_prefix}Head_upper_joint" type="fixed" dont_collapse="true">
+  <joint name="Head_upper_joint" type="fixed" dont_collapse="true">
     <origin xyz="0.285 0 0.01" rpy="0 0 0" />
-    <parent link="${tf_prefix}body" />
-    <child link="${tf_prefix}Head_upper" />
+    <parent link="body" />
+    <child link="Head_upper" />
   </joint>
 
   <!-- Head Lower -->
-  <link name="${tf_prefix}Head_lower">
+  <link name="Head_lower">
     <inertial>
       <origin xyz="${head_lower_com_x} ${head_lower_com_y} ${head_lower_com_z}" rpy="0 0 0" />
       <mass value="${head_lower_mass}" />
@@ -303,10 +276,10 @@
       </geometry>
     </collision>
   </link>
-  <joint name="${tf_prefix}Head_lower_joint" type="fixed" dont_collapse="true">
+  <joint name="Head_lower_joint" type="fixed" dont_collapse="true">
     <origin xyz="0.008 0 -0.07" rpy="0 0 0" />
-    <parent link="${tf_prefix}Head_upper" />
-    <child link="${tf_prefix}Head_lower" />
+    <parent link="Head_upper" />
+    <child link="Head_lower" />
   </joint>
 
   <!-- Legs -->
@@ -315,64 +288,50 @@
   <xacro:leg prefix="RL" front="False" left="True"/>
   <xacro:leg prefix="RR" front="False" left="False"/>
 
-  <!-- ================================================================== -->
-  <!-- IMU                                                                 -->
-  <!-- ================================================================== -->
-  <link name="${tf_prefix}imu">
+  <!-- IMU link -->
+  <link name="imu">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <mass value="0.001" />
       <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
     </inertial>
   </link>
-  <joint name="${tf_prefix}imu_joint" type="fixed">
+  <joint name="imu_joint" type="fixed">
     <origin xyz="-0.02557 0 0.04232" rpy="0 0 0" />
-    <parent link="${tf_prefix}body" />
-    <child link="${tf_prefix}imu" />
+    <parent link="body" />
+    <child link="imu" />
   </joint>
-  <gazebo reference="${tf_prefix}imu">
+  <gazebo reference="imu">
     <sensor name="imu_sensor" type="imu">
       <always_on>true</always_on>
       <update_rate>100</update_rate>
-      <!--
-        Topic is relative within the GZ partition.
-        The bridge maps: GZ "imu/data"  <->  ROS "/<namespace>/imu/data"
-      -->
-      <topic>${robot_namespace}${sep}imu/data</topic>
-      <gz_frame_id>${tf_prefix}imu</gz_frame_id>
+      <topic>/imu/data</topic>
+      <gz_frame_id>imu</gz_frame_id>
     </sensor>
   </gazebo>
 
-  <!-- ================================================================== -->
-  <!-- LiDAR                                                               -->
-  <!-- ================================================================== -->
-  <link name="${tf_prefix}lidar">
+  <!-- LiDAR link -->
+  <link name="lidar">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <mass value="0.001" />
       <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
     </inertial>
   </link>
-  <joint name="${tf_prefix}lidar_joint" type="fixed">
+  <joint name="lidar_joint" type="fixed">
     <origin xyz="0.28945 0 -0.046825" rpy="0 0 0" />
-    <parent link="${tf_prefix}body" />
-    <child link="${tf_prefix}lidar" />
+    <parent link="body" />
+    <child link="lidar" />
   </joint>
-  <!--
-    3D LiDAR approximating Unitree L2 4D LiDAR specs:
-    Real L2: 360x96 FOV, 64k pts/s, 5.55Hz rotation, 0.05-30m range
-    Sim: 18 vertical channels, 640 horizontal samples, 10Hz for perf
-  -->
-  <gazebo reference="${tf_prefix}lidar">
+  <!-- 3D LiDAR approximating Unitree L2 4D LiDAR specs:
+       Real L2: 360x96 FOV, 64k pts/s, 5.55Hz rotation, 0.05-30m range
+       Sim: 18 vertical channels, 640 horizontal samples, 10Hz for perf -->
+  <gazebo reference="lidar">
     <sensor name="gpu_lidar" type="gpu_lidar">
       <always_on>true</always_on>
       <update_rate>10</update_rate>
-      <!--
-        Topic is relative within the GZ partition.
-        The bridge maps: GZ "pointcloud_raw/points"  <->  ROS "/<namespace>/pointcloud_raw/points"
-      -->
-      <topic>${robot_namespace}${sep}pointcloud_raw</topic>
-      <gz_frame_id>${tf_prefix}lidar</gz_frame_id>
+      <topic>/pointcloud_raw</topic>
+      <gz_frame_id>lidar</gz_frame_id>
       <lidar>
         <scan>
           <horizontal>
@@ -384,8 +343,8 @@
           <vertical>
             <samples>18</samples>
             <resolution>1</resolution>
-            <min_angle>-0.2618</min_angle>
-            <max_angle>1.4137</max_angle>
+            <min_angle>-0.2618</min_angle>   <!-- -15 deg (below horizontal) -->
+            <max_angle>1.4137</max_angle>    <!-- +81 deg (upward, ~96 total) -->
           </vertical>
         </scan>
         <range>
@@ -403,75 +362,62 @@
     </sensor>
   </gazebo>
 
-  <!-- ================================================================== -->
-  <!-- CAMERA                                                              -->
-  <!-- ================================================================== -->
-  <link name="${tf_prefix}camera">
+  <!-- Camera link -->
+  <link name="camera">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <mass value="0.001" />
       <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
     </inertial>
   </link>
-  <joint name="${tf_prefix}camera_joint" type="fixed">
+  <joint name="camera_joint" type="fixed">
     <origin xyz="0.325 0 0.043" rpy="0 0 0" />
-    <parent link="${tf_prefix}body" />
-    <child link="${tf_prefix}camera" />
+    <parent link="body" />
+    <child link="camera" />
   </joint>
 
-  <!-- ================================================================== -->
-  <!-- GZ-SIM PLUGINS                                                     -->
-  <!-- All topic names use robot_namespace so each instance is isolated.  -->
-  <!-- ================================================================== -->
+  <!-- ==================== GZ-SIM PLUGINS ==================== -->
 
-  <!--
-    DiffDrive: keyboard teleop via cmd_vel.
-    Joint names must match the prefixed joint names above.
-  -->
+  <!-- DiffDrive: keyboard teleop via cmd_vel (driving only, odom from OdometryPublisher) -->
   <gazebo>
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      <left_joint>${tf_prefix}FL_foot_joint</left_joint>
-      <left_joint>${tf_prefix}RL_foot_joint</left_joint>
-      <right_joint>${tf_prefix}FR_foot_joint</right_joint>
-      <right_joint>${tf_prefix}RR_foot_joint</right_joint>
+      <left_joint>FL_foot_joint</left_joint>
+      <left_joint>RL_foot_joint</left_joint>
+      <right_joint>FR_foot_joint</right_joint>
+      <right_joint>RR_foot_joint</right_joint>
       <wheel_separation>0.384</wheel_separation>
       <wheel_radius>0.085</wheel_radius>
       <max_linear_acceleration>1.0</max_linear_acceleration>
       <max_angular_acceleration>2.0</max_angular_acceleration>
       <odom_publish_frequency>0</odom_publish_frequency>
-      <!-- GZ topic; bridge maps it to /<namespace>/cmd_vel on the ROS side -->
-      <topic>${robot_namespace}${sep}cmd_vel</topic>
-      <odom_topic>${robot_namespace}${sep}odom_unused</odom_topic>
-      <tf_topic>${robot_namespace}${sep}tf_unused</tf_topic>
-      <!-- Frame IDs published into /tf -->
-      <frame_id>${tf_prefix}odom</frame_id>
-      <child_frame_id>${tf_prefix}base</child_frame_id>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom_unused</odom_topic>
+      <tf_topic>/tf_unused</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base</child_frame_id>
     </plugin>
   </gazebo>
 
-  <!-- Ground-truth odometry -->
+  <!-- Ground-truth odometry from model pose (no wheel-slip artifacts) -->
   <gazebo>
     <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-      <!-- Frame IDs that appear in the published TF transform -->
-      <odom_frame>${tf_prefix}odom</odom_frame>
-      <robot_base_frame>${tf_prefix}base</robot_base_frame>
-      <!-- GZ topics; bridge maps them to ROS /<namespace>/odom and tf -->
-      <odom_topic>${robot_namespace}${sep}odom</odom_topic>
-      <tf_topic>${robot_namespace}${sep}tf</tf_topic>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base</robot_base_frame>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
       <odom_publish_frequency>50</odom_publish_frequency>
       <dimensions>2</dimensions>
     </plugin>
   </gazebo>
 
-  <!-- Joint state publisher -->
+  <!-- Joint state publisher for wheel joints -->
   <gazebo>
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
-      <!-- GZ topic; bridge maps it to ROS /<namespace>/joint_states -->
-      <topic>${robot_namespace}${sep}joint_states</topic>
-      <joint_name>${tf_prefix}FL_foot_joint</joint_name>
-      <joint_name>${tf_prefix}FR_foot_joint</joint_name>
-      <joint_name>${tf_prefix}RL_foot_joint</joint_name>
-      <joint_name>${tf_prefix}RR_foot_joint</joint_name>
+      <topic>/joint_states</topic>
+      <joint_name>FL_foot_joint</joint_name>
+      <joint_name>FR_foot_joint</joint_name>
+      <joint_name>RL_foot_joint</joint_name>
+      <joint_name>RR_foot_joint</joint_name>
     </plugin>
   </gazebo>
 

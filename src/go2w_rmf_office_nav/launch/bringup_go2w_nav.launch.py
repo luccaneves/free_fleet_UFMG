@@ -48,7 +48,7 @@ def generate_launch_description():
 
     # File paths
     xacro_file = os.path.join(pkg_dir, "urdf", "go2w_gz.urdf.xacro")
-    world_file = os.path.join(pkg_dir, "worlds", "office.sdf")
+    world_file = os.path.join(pkg_dir, "worlds", "turtlebot3_world.world")
     nav2_params_file = os.path.join(pkg_dir, "config", "nav2_params.yaml")
     slam_params_file = os.path.join(pkg_dir, "config", "slam_params.yaml")
     laser_filter_file = os.path.join(pkg_dir, "config", "laser_filter.yaml")
@@ -79,7 +79,7 @@ def generate_launch_description():
 
     # ===== Launch arguments =====
     declare_use_sim_time = DeclareLaunchArgument(
-        "use_sim_time", default_value="true"
+        "use_sim_time", default_value=use_sim_time
     )
     declare_use_rviz = DeclareLaunchArgument(
         "use_rviz", default_value="true"
@@ -111,7 +111,7 @@ def generate_launch_description():
                     Command([FindExecutable(name="xacro"), " ", xacro_file]),
                     value_type=str,
                 ),
-                "use_sim_time": True,
+                "use_sim_time": use_sim_time,
             }
         ],
         output="screen",
@@ -122,7 +122,6 @@ def generate_launch_description():
         package="ros_gz_sim",
         executable="create",
         arguments=[
-            "-world", "sim_world",
             "-topic", "robot_description",
             "-name", "go2w",
             "-x", spawn_x,
@@ -139,9 +138,9 @@ def generate_launch_description():
         package="ros_gz_bridge",
         executable="parameter_bridge",
         arguments=[
+            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
             "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
             "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
-            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
             "/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model",
             "/pointcloud_raw/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
             "/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU",
@@ -157,7 +156,7 @@ def generate_launch_description():
         name="pointcloud_to_laserscan",
         parameters=[
             {
-                "use_sim_time": True,
+                "use_sim_time": use_sim_time,
                 "target_frame": "lidar",
                 "min_height": -0.1,
                 "max_height": 0.3,
@@ -182,7 +181,7 @@ def generate_launch_description():
     scan_filter = Node(
         package="laser_filters",
         executable="scan_to_scan_filter_chain",
-        parameters=[laser_filter_file],
+        parameters=[laser_filter_file, {"use_sim_time": use_sim_time}],
         remappings=[
             ("scan", "/scan_raw"),
             ("scan_filtered", "/scan"),
@@ -196,7 +195,7 @@ def generate_launch_description():
             os.path.join(slam_toolbox_dir, "launch", "online_async_launch.py")
         ),
         launch_arguments={
-            "use_sim_time": "true",
+            "use_sim_time": use_sim_time,
             "slam_params_file": slam_params_file,
         }.items(),
     )
@@ -206,14 +205,13 @@ def generate_launch_description():
     from launch_ros.actions import SetRemap
 
     slam_toolbox = GroupAction([
-        SetRemap(src='/map', dst='/my_map'),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(slam_toolbox_dir, "launch", "online_async_launch.py")
             ),
             launch_arguments={
-                "use_sim_time": "true",
+                "use_sim_time": use_sim_time,
                 "slam_params_file": slam_params_file,
             }.items(),
         )
@@ -256,7 +254,7 @@ def generate_launch_description():
                 package="nav2_controller",
                 executable="controller_server",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings + [("cmd_vel", "cmd_vel_nav")],
             ),
             Node(
@@ -264,7 +262,7 @@ def generate_launch_description():
                 executable="smoother_server",
                 name="smoother_server",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings,
             ),
             Node(
@@ -272,7 +270,7 @@ def generate_launch_description():
                 executable="planner_server",
                 name="planner_server",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings,
             ),
             Node(
@@ -280,7 +278,7 @@ def generate_launch_description():
                 executable="behavior_server",
                 name="behavior_server",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings + [("cmd_vel", "cmd_vel_nav")],
             ),
             Node(
@@ -288,7 +286,7 @@ def generate_launch_description():
                 executable="bt_navigator",
                 name="bt_navigator",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings,
             ),
             Node(
@@ -296,7 +294,7 @@ def generate_launch_description():
                 executable="velocity_smoother",
                 name="velocity_smoother",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings + [("cmd_vel", "cmd_vel_nav")],
             ),
             Node(
@@ -304,7 +302,7 @@ def generate_launch_description():
                 executable="collision_monitor",
                 name="collision_monitor",
                 output="screen",
-                parameters=[configured_params],
+                parameters=[configured_params, {"use_sim_time": use_sim_time}],
                 remappings=remappings,
             ),
             Node(
@@ -316,6 +314,7 @@ def generate_launch_description():
                     {
                         "autostart": True,
                         "node_names": nav2_lifecycle_nodes,
+                        "use_sim_time": use_sim_time
                     }
                 ],
             ),
@@ -329,7 +328,7 @@ def generate_launch_description():
         name="rviz2",
         output="screen",
         arguments=["-d", rviz_config_file],
-        parameters=[{"use_sim_time": True}],
+        parameters=[{"use_sim_time": use_sim_time}],
         condition=IfCondition(use_rviz),
     )
 
@@ -349,13 +348,13 @@ def generate_launch_description():
             stdout_linebuf,
             declare_use_sim_time,
             declare_use_rviz,
+            gz_sim,
             robot_state_publisher,
             TimerAction(period=0.0, actions=[spawn_robot]),
             bridge,
             TimerAction(period=0.0, actions=[pointcloud_to_scan]),
             TimerAction(period=0.0, actions=[scan_filter]),
             TimerAction(period=10.0, actions=[slam_toolbox]),
-            TimerAction(period=15.0, actions=[load_map]),   # 5s after SLAM starts
             TimerAction(period=20.0, actions=[nav2_nodes]),
             TimerAction(period=30.0, actions=[rviz_node]),
             teleop_info,

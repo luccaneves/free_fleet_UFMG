@@ -1,16 +1,4 @@
 # SLAM Toolbox Parameters for GO2W (online_async mode)
-#
-# ── NAMESPACE FIELDS ────────────────────────────────────────────────────────
-#  These four values are rewritten at launch time by RewrittenYaml.
-#  Do NOT change their keys; only the launch file controls their runtime values.
-#
-#    odom_frame  → <namespace>/odom      (e.g. robot1/odom)
-#    map_frame   → <namespace>/map       (e.g. robot1/map)
-#    base_frame  → <namespace>/base      (e.g. robot1/base)
-#    scan_topic  → /<namespace>/scan     (e.g. /robot1/scan)
-#
-#  Everything else is left exactly as tuned.
-# ────────────────────────────────────────────────────────────────────────────
 
 slam_toolbox:
   ros__parameters:
@@ -21,13 +9,10 @@ slam_toolbox:
     ceres_dogleg_type: TRADITIONAL_DOGLEG
     ceres_loss_function: None
 
-    # ── rewritten by launch ──────────────────────────────────────────────────
     odom_frame: odom
     map_frame: map
     base_frame: base
     scan_topic: /scan
-    # ────────────────────────────────────────────────────────────────────────
-
     use_map_saver: true
     mode: mapping
 

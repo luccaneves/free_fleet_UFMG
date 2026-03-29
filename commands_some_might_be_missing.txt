@@ -1,0 +1,37 @@
+1 - 
+export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/turtlebot3_simulations/turtlebot3_gazebo/models
+
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset FASTRTPS_DEFAULT_PROFILES_FILE
+export RMW_FASTRTPS_USE_QOS_FROM_XML=0
+
+ros2 launch go2w_office_sim go2w_nav_freefleet.launch.xml spawn_x:=-1.5   spawn_y:=0.5   spawn_z:=0.5   spawn_yaw:=0.0 use_sim_time:=true
+
+2-
+zenohd
+
+
+3-
+./zenoh-bridge-ros2dds -c /home/lucca/rmf_ws/free_fleet_UFMG/src/free_fleet_examples/config/zenoh/nav2_go2w_bridge_ros2dds_client_config.json5
+
+4-
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset FASTRTPS_DEFAULT_PROFILES_FILE
+export RMW_FASTRTPS_USE_QOS_FROM_XML=0
+
+ros2 run free_fleet_examples nav2_get_tf.py     --namespace nav_go2w -b base
+
+
+5-
+export ROS_DOMAIN_ID=55
+ros2 launch free_fleet_examples go2w_world_rmf_common.launch.xml use_sim_time:=true
+
+
+6 - 
+export ROS_DOMAIN_ID=55
+ros2 launch free_fleet_examples nav2_go2w_simulation_fleet_adapter.launch.xml use_sim_time:=false
+
+
+7-
+~/Documents/GitHub/go2w_openrmf_tests$ ros2 run rmf_demos_tasks dispatch_go_to_place   -p north_east   -st 0  
+

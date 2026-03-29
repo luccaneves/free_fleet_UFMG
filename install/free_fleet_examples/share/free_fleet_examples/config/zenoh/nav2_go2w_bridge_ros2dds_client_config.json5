@@ -1,7 +1,7 @@
 {
   plugins: {
     ros2dds: {
-      namespace: "/go2w",
+      namespace: "/nav_go2w",
       allow: {
         publishers: [".*/tf", ".*/battery_state"],
         subscribers: [],

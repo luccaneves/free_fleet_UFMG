@@ -32,7 +32,7 @@ Visualization Manager:
       Value: true
       Description Source: Topic
       Description Topic:
-        Value: /NS/robot_description
+        Value: /robot_description
       Alpha: 1
       Visual Enabled: true
       Collision Enabled: false
@@ -50,19 +50,19 @@ Visualization Manager:
       Enabled: true
       Value: true
       Topic:
-        Value: /NS/map
+        Value: /map
       Alpha: 0.7
       Color Scheme: map
       Draw Behind: true
       Update Topic:
-        Value: /NS/map_updates
+        Value: /map_updates
 
     - Class: rviz_default_plugins/LaserScan
       Name: LaserScan
       Enabled: true
       Value: true
       Topic:
-        Value: /NS/scan
+        Value: /scan
       Size (m): 0.05
       Color Transformer: FlatColor
       Color: 255; 0; 0
@@ -75,7 +75,7 @@ Visualization Manager:
       Enabled: false
       Value: false
       Topic:
-        Value: /NS/global_costmap/costmap
+        Value: /global_costmap/costmap
       Alpha: 0.5
       Color Scheme: costmap
 
@@ -84,7 +84,7 @@ Visualization Manager:
       Enabled: true
       Value: true
       Topic:
-        Value: /NS/local_costmap/costmap
+        Value: /local_costmap/costmap
       Alpha: 0.5
       Color Scheme: costmap
 
@@ -93,7 +93,7 @@ Visualization Manager:
       Enabled: true
       Value: true
       Topic:
-        Value: /NS/plan
+        Value: /plan
       Color: 0; 255; 0
       Alpha: 1
       Line Style: Lines
@@ -104,7 +104,7 @@ Visualization Manager:
       Enabled: true
       Value: true
       Topic:
-        Value: /NS/local_plan
+        Value: /local_plan
       Color: 255; 255; 0
       Alpha: 1
       Line Style: Lines
@@ -112,16 +112,16 @@ Visualization Manager:
 
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: NS/map
+    Fixed Frame: map
     Frame Rate: 30
   Tools:
     - Class: rviz_default_plugins/MoveCamera
     - Class: rviz_default_plugins/SetInitialPose
       Topic:
-        Value: /NS/initialpose
+        Value: /initialpose
     - Class: rviz_default_plugins/SetGoal
       Topic:
-        Value: /NS/goal_pose
+        Value: /goal_pose
   Views:
     Current:
       Class: rviz_default_plugins/TopDownOrtho

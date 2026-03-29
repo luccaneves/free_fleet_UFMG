@@ -1,76 +1,81 @@
 #!/usr/bin/env python3
 
+# Copyright 2024 Open Source Robotics Foundation, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import argparse
 import sys
 import time
 
+from free_fleet_adapter.nav2_robot_adapter import Nav2TfHandler
 import rclpy
-from rclpy.node import Node
-from rclpy.parameter import Parameter
-from tf2_ros import (
-    Buffer,
-    TransformListener,
-    LookupException,
-    ConnectivityException,
-    ExtrapolationException,
-)
+from tf2_ros import Buffer
 
-
-def qualify(namespace: str, frame: str) -> str:
-    if not namespace:
-        return frame.lstrip("/")
-    if frame.startswith("/"):
-        frame = frame[1:]
-    if frame.startswith(f"{namespace}/"):
-        return frame
-    return f"{namespace}/{frame}"
+import zenoh
 
 
 def main(argv=sys.argv):
     rclpy.init(args=argv)
     args_without_ros = rclpy.utilities.remove_ros_args(argv)
+    node = rclpy.node.Node('nav2_get_tf')
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--namespace", "-n", default="")
-    parser.add_argument("--map-frame", "-m", default="map")
-    parser.add_argument("--base-footprint-frame", "-b", default="base")
+    parser = argparse.ArgumentParser(
+        prog='get_tf',
+        description='Zenoh/ROS2 tf example')
+    parser.add_argument('--zenoh-config', '-c', dest='config', metavar='FILE',
+                        type=str, help='A configuration file.')
+    parser.add_argument('--namespace', '-n', type=str, default='')
+    parser.add_argument(
+        '-b', '--base-footprint-frame', default='base_footprint'
+    )
+    parser.add_argument('-m', '--map-frame', default='map')
+
     args = parser.parse_args(args_without_ros[1:])
 
-    node = Node("nav2_get_tf_direct")
-    node.set_parameters([
-        Parameter("use_sim_time", Parameter.Type.BOOL, True)
-    ])
+    # Create Zenoh Config from file if provoded, or a default one otherwise
+    conf = zenoh.Config.from_file(args.config) \
+        if args.config is not None else zenoh.Config()
+
+    zenoh.try_init_log_from_env()
 
     tf_buffer = Buffer()
-    tf_listener = TransformListener(tf_buffer, node)
 
-    target_frame = qualify(args.namespace, args.map_frame)
-    source_frame = qualify(args.namespace, args.base_footprint_frame)
+    # Open Zenoh Session
+    with zenoh.open(conf) as session:
+        info = session.info
+        print(f'zid: {info.zid()}')
+        print(f'routers: {info.routers_zid()}')
+        print(f'peers: {info.peers_zid()}')
 
-    node.get_logger().info("use_sim_time=True")
-    node.get_logger().info(f"Looking up TF: {target_frame} <- {source_frame}")
+        tf_handler = Nav2TfHandler(args.namespace, session, tf_buffer, node,
+                                   robot_frame=args.base_footprint_frame,
+                                   map_frame=args.map_frame)
 
-    try:
-        while rclpy.ok():
-            rclpy.spin_once(node, timeout_sec=0.1)
-            try:
-                transform = tf_buffer.lookup_transform(
-                    target_frame,
-                    source_frame,
-                    rclpy.time.Time()
-                )
-                print(transform)
-            except (LookupException, ConnectivityException, ExtrapolationException) as e:
-                node.get_logger().info(
-                    f"Unable to get transform between {source_frame} and {target_frame}: {e}"
-                )
-            time.sleep(1.0)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        try:
+            while True:
+                transform = tf_handler.get_transform()
+                if transform is None:
+                    print(f'Unable to get transform between \
+                          {args.base_footprint_frame} and {args.map_frame}')
+                else:
+                    print(transform)
+                time.sleep(1)
+        except (KeyboardInterrupt):
+            pass
+        finally:
+            session.close()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main(sys.argv)

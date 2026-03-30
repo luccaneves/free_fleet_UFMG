@@ -33,7 +33,7 @@ rmf_fleet:
   responsive_wait: True # Should responsive wait be on/off for the whole fleet by default? False if not specified.
   robots:
     nav_go2w:
-      charger: "go2w_charger"
+      charger: "tinyRobot1_charger"
       responsive_wait: False # Should responsive wait be on/off for this specific robot? Overrides the fleet-wide setting.
       # For Nav2RobotAdapter
       navigation_stack: 2
@@ -43,8 +43,9 @@ rmf_fleet:
       robot_frame: "base"
       maps:
         L1:
-          map_url: "/opt/ros/jazzy/share/nav2_bringup/maps/tb3_sandbox.yaml"
-      initial_pose: [-1.5, 0.5, 0]
+          map_url: "/home/lucca/rmf_ws/free_fleet_UFMG/src/go2w_office_sim/config/office_map.yaml"
+      initial_pose: [-9, 5, 0]
+      
 
   robot_state_update_frequency: 10.0 # Hz
 
@@ -55,14 +56,16 @@ rmf_fleet:
 # Optional
 reference_coordinates:
   L1:
-    rmf: [[8.9508, -6.6006],
-          [7.1006, -9.1508],
-          [12.3511, -9.2008],
-          [11.0510, -11.8010]]
-    robot: [[-1.04555, 2.5456],
-          [-2.90519, 0.00186],
-          [2.39611, -0.061773],
-          [1.08783, -2.59750]]
+    rmf:
+      - [10.247854, -3.092056]   # patrol_D2
+      - [18.949765, -4.039082]   # patrol_A2
+      - [16.855825, -6.881364]   # patrol_D1
+      - [10.086146, -6.979437]   # patrol_A1
+    robot:
+      - [10.056, -3.630]
+      - [18.669, -3.772]
+      - [17.012, -7.046]
+      - [10.119, -6.805]
 
 #
 plugins:

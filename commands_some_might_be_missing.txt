@@ -33,5 +33,6 @@ ros2 launch free_fleet_examples nav2_go2w_simulation_fleet_adapter.launch.xml us
 
 
 7-
+export ROS_DOMAIN_ID=55
 ~/Documents/GitHub/go2w_openrmf_tests$ ros2 run rmf_demos_tasks dispatch_go_to_place   -p north_east   -st 0  
 

@@ -45,6 +45,7 @@ def generate_launch_description():
     spawn_y = LaunchConfiguration("spawn_y")
     spawn_z = LaunchConfiguration("spawn_z")
     spawn_yaw = LaunchConfiguration("spawn_yaw")
+    name_robot = LaunchConfiguration("name_robot")
 
     # File paths
     xacro_file = os.path.join(pkg_dir, "urdf", "go2w_gz.urdf.xacro")
@@ -75,6 +76,7 @@ def generate_launch_description():
         DeclareLaunchArgument("spawn_y", default_value="-5.0"),
         DeclareLaunchArgument("spawn_z", default_value="0.3"),
         DeclareLaunchArgument("spawn_yaw", default_value="0.0"),
+        DeclareLaunchArgument("name_robot", default_value="go2w"),
     ]
 
     # ===== Launch arguments =====
@@ -123,7 +125,7 @@ def generate_launch_description():
         executable="create",
         arguments=[
             "-topic", "robot_description",
-            "-name", "go2w",
+            "-name", name_robot,
             "-x", spawn_x,
             "-y", spawn_y,
             "-z", spawn_z,

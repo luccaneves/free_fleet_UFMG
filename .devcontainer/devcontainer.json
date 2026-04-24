@@ -1,0 +1,7 @@
+{
+  "name": "ROS2 Humble",
+  "image": "osrf/ros:humble-desktop",
+  "runArgs": ["--net=host"],
+  "workspaceFolder": "/workspaces",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces,type=bind"
+}

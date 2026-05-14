@@ -1,3 +1,9 @@
+0- 
+ros2 launch rmf_demos_gz office.launch.xml 
+
+
+
+
 1 - 
 export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/turtlebot3_simulations/turtlebot3_gazebo/models
 
@@ -5,7 +11,8 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 unset FASTRTPS_DEFAULT_PROFILES_FILE
 export RMW_FASTRTPS_USE_QOS_FROM_XML=0
 
-ros2 launch go2w_office_sim go2w_nav_freefleet.launch.xml spawn_x:=-1.5   spawn_y:=0.5   spawn_z:=0.5   spawn_yaw:=0.0 use_sim_time:=true
+ros2 launch go2w_office_sim go2w_nav_freefleet.launch.xml spawn_x:=10.05   spawn_y:=-3.6   spawn_z:=3.5   spawn_yaw:=0.0 use_sim_time:=true
+
 
 2-
 zenohd
